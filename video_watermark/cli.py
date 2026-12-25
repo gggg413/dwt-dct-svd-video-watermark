@@ -6,7 +6,7 @@ import argparse
 import contextlib
 import io
 import json
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import cv2
@@ -16,6 +16,24 @@ from PIL import Image
 
 from .final_watermark import FinalVideoWatermark, calc_nc
 from .session import load_session, save_session
+
+
+def _get_version() -> str:
+    """Get the package version, with fallback to pyproject.toml."""
+    package_name = "dwt-dct-svd-video-watermark"
+    try:
+        return version(package_name)
+    except PackageNotFoundError:
+        # Fallback to reading pyproject.toml directly
+        import tomllib
+
+        # Find pyproject.toml relative to this file's location
+        package_dir = Path(__file__).parent
+        pyproject_path = package_dir.parent / "pyproject.toml"
+
+        with open(pyproject_path, "rb") as f:
+            data = tomllib.load(f)
+        return data["project"]["version"]
 
 
 def generate_qr(text: str, size: int = 128) -> np.ndarray:
@@ -38,9 +56,7 @@ def _embed(args: argparse.Namespace) -> int:
     watermark_path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(watermark).save(watermark_path)
 
-    system = FinalVideoWatermark(
-        alpha=args.alpha, block_size=args.block_size, k=4
-    )
+    system = FinalVideoWatermark(alpha=args.alpha, block_size=args.block_size, k=4)
     log = io.StringIO()
     with contextlib.redirect_stdout(log):
         embedded = system.embed_video(
@@ -90,15 +106,32 @@ def _extract(args: argparse.Namespace) -> int:
         "log": [line for line in log.getvalue().splitlines() if line],
     }
     if getattr(system, "original_watermark", None) is not None:
-        result["nc"] = round(
-            float(calc_nc(system.original_watermark, extracted)), 4
-        )
+        result["nc"] = round(float(calc_nc(system.original_watermark, extracted)), 4)
 
     decoded, points, _ = cv2.QRCodeDetector().detectAndDecode(extracted)
     result["qr_detected"] = points is not None
     result["qr_decoded"] = decoded
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
+
+
+class VersionAction(argparse.Action):
+    """Custom action for --version that supports fallback to pyproject.toml."""
+
+    def __init__(self, option_strings: list[str], dest: str, **kwargs) -> None:
+        super().__init__(option_strings, dest, nargs=0, **kwargs)
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: str | None,
+        option_string: str | None = None,
+    ) -> None:
+        # Get version using our fallback-aware function
+        ver = _get_version()
+        print(f"{parser.prog} {ver}")
+        parser.exit()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -108,8 +141,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--version",
-        action="version",
-        version=f"%(prog)s {version('dwt-dct-svd-video-watermark')}",
+        action=VersionAction,
+        help="Show program's version number and exit",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
