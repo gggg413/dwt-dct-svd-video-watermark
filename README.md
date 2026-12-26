@@ -43,6 +43,16 @@ python -m pip install -r requirements.txt
 python examples\generate_demo.py demo_input.mp4 --duration 3 --fps 30
 ```
 
+不指定 `--duration` 或 `--frames` 时，默认生成 3 秒、30 FPS 的视频（90 帧）。
+
+可选地，使用 `--frames` 指定帧数（与 `--duration` 二选一）：
+
+```powershell
+python examples\generate_demo.py demo_input.mp4 --frames 150 --fps 30
+```
+
+若同时指定 `--duration` 和 `--frames`，程序会报错表明这两个参数互斥，请二选其一。
+
 ### 2. 嵌入水印
 
 ```powershell
