@@ -9,13 +9,16 @@ copyright-enforcement system.
 - **Legacy synchronization marker:** the LSB marker usually disappears after
   lossy video encoding. Extraction falls back to known frame positions.
 - **Limited codec coverage:** current benchmarks use OpenCV `mp4v` output.
-- **Limited benchmark media:** the built-in demo is synthetic 720p video, not a
-  representative production corpus.
+- **Limited benchmark media:** the [resolution comparison](benchmarks.md#matched-720p-and-1080p-runs)
+  uses short synthetic clips. Both resolutions fit the same 64×64 subimage.
+  The larger block grid at 1080p increased embedding time and memory even
+  with that fixed payload. A single cycle cannot predict peak memory for
+  long clips because the encoder retains side information for marked frames.
 - **NC is a blunt metric:** it is binary pixel agreement and depends on the
   black/white balance of the watermark. QR decoding must also be checked.
 - **GUI scope:** the Tkinter interface currently works in the same process as
   embedding. Use the CLI for persisted cross-process extraction.
-- **Untested production cases:** 1080p/4K, H.264/H.265/AV1, rotation, cropping,
+- **Untested production cases:** real-world 1080p, 4K, H.264/H.265/AV1, rotation, cropping,
   temporal edits and multi-key lifecycle need separate validation.
 - **Not a legal identity mechanism:** the output does not establish copyright
   ownership by itself.
