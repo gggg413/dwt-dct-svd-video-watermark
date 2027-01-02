@@ -18,7 +18,7 @@
 - 对高斯噪声、椒盐噪声、中值滤波、JPEG 压缩和缩放攻击的演示测试。
 - 使用 Fernet 认证加密保存跨进程提取所需的非盲侧信息。
 - 命令行嵌入/提取、Tkinter GUI 和可复现 720p 演示。
-- Windows GitHub Actions 自动化测试。
+- GitHub Actions 自动化测试：Windows 全量测试和 Linux 核心功能冒烟测试。
 
 ## 输出示例
 
@@ -120,6 +120,14 @@ python -m pytest
 测试覆盖评价函数、Fernet 错误密钥拒绝、CLI 嵌入/提取，以及新实例加载加密会话后
 提取并解码二维码。
 
+GitHub Actions 在 Windows（Python 3.12 和 3.14）上运行完整测试套件。
+Linux（Ubuntu，Python 3.12）只运行评价函数、CLI 和加密会话测试，不启动 Tk 图形界面。
+安装开发依赖后，可在项目根目录复现 Linux 检查：
+
+```bash
+python -m pytest tests/test_metrics.py tests/test_cli.py tests/test_session.py
+```
+
 ## 已知限制
 
 - 非盲提取依赖会话文件和密钥，不是盲水印。
@@ -139,7 +147,7 @@ main_720p.py          720p 全流程演示
 examples/             小型测试视频生成器
 tests/                pytest 自动化测试
 docs/                 架构、基准和限制说明
-.github/              Issue/PR 模板与 Windows CI
+.github/              Issue/PR 模板与 Windows、Linux CI
 ```
 
 ## 参与贡献
